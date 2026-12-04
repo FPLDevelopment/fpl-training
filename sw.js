@@ -1,4 +1,4 @@
-const CACHE = 'fpl-training-v2';
+const CACHE = 'fpl-training-v3';
 const ASSETS = ['./', './index.html', './manifest.json', './apple-touch-icon.png', './favicon.ico', './favicon-32.png', './icon.svg', './icon-192.png', './icon-512.png', './icon-192-maskable.png', './icon-512-maskable.png', './screenshot-wide.png', './screenshot-narrow.png'];
 
 self.addEventListener('install', e => {
