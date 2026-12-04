@@ -1,0 +1,951 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="FPL Training">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="shortcut icon" href="favicon.ico">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d5235">
+<title>FPL Training</title>
+<style>
+:root{--green:#0d5235;--action:#106742;--nav:#315e46;--muted:#58645d;--ink:#292929;--line:#dadada;--soft:#edf4ef;--paper:#fff;--bg:#eaeaea;--shadow:0 3px 15px #0000000e;font:15px/1.5 "Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg)}
+*{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;border:1px solid var(--action);border-radius:7px;padding:.48rem .75rem;background:white;color:var(--green);font-weight:600}
+button:hover:not(:disabled){box-shadow:0 2px 6px #0002}button:disabled{opacity:.45;cursor:not-allowed}button.primary{background:var(--action);color:white}button.primary:hover{background:var(--action)}button.ghost{border-color:transparent}button.danger{color:#8a301e;border-color:#e5bbb0}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #11794f;outline-offset:2px}
+input,select,textarea{min-width:0;background:white;border:1px solid #c6d2c9;border-radius:6px;padding:.52rem .58rem}textarea{resize:vertical}a{color:var(--green);overflow-wrap:anywhere}p,h1,h2,h3{margin:0}.small{font-size:.87rem;color:var(--muted)}.long{white-space:pre-wrap;overflow-wrap:anywhere}h2,h3{color:var(--green)}
+.masthead{background:var(--nav);color:#fff;padding:10px clamp(14px,3vw,32px);font-size:.8rem;font-weight:600;letter-spacing:.06em}
+header{background:white;box-shadow:var(--shadow);margin:12px auto;width:calc(100% - 32px);max-width:1508px;border-radius:12px;overflow:hidden}.header-inner{max-width:1540px;margin:auto;padding:15px 20px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+h1{color:var(--ink);font-size:28px;line-height:1.1}.subtitle{margin-top:5px}.toolbar,.tabs,.controls,.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#status{max-width:1540px;margin:0 auto;padding:0 20px;color:var(--green);font-size:.9rem}#status:not(:empty){margin-bottom:8px}#status.problem{color:#8a301e}
+.workspace{display:grid;grid-template-columns:252px minmax(0,1fr);gap:12px;margin:auto;max-width:1540px;padding:0 16px 20px}.workspace.no-sidebar{grid-template-columns:minmax(0,1fr)}
+.panel{background:white;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);min-width:0}
+aside{padding:12px;align-self:start}aside h2{font-size:1rem}nav{display:grid;gap:4px;margin-top:8px}.cat{display:flex;justify-content:space-between;gap:8px;text-align:left;align-items:center;padding:.5rem .55rem;border-color:transparent;font-weight:500}.cat[aria-current=true]{background:var(--soft);border-color:#b4cfbc;color:var(--green);font-weight:700}.count{padding:0 6px;border-radius:16px;background:#e5eee8;font-size:.76rem;color:#315e46}
+main.panel{padding:0 14px 15px}
+#workflow-page[hidden],#directory-page[hidden]{display:none}
+.workflow-page{min-width:0;width:100%;padding:0;margin:0}
+@media screen and (min-width:901px){#side{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
+.workflow-page .workflow-back{margin-bottom:10px}
+.workflow-page .detail{margin-top:0;box-shadow:var(--shadow);background:#fff}
+.workflow-page .detail h2{font-size:clamp(1.35rem,2.8vw,1.85rem)}.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}.bar select{max-width:205px}.side-head{display:flex;gap:4px;align-items:center;justify-content:space-between;margin:-2px 0 8px}
+.side-tabs{display:flex;gap:2px;align-items:center;flex-wrap:wrap}
+.side-tab{border-color:transparent;background:transparent;padding:.4rem .43rem;font-weight:600}
+.side-tab[aria-pressed=true]{color:var(--green);font-weight:750;background:var(--soft)}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;padding:6px;flex:0 0 auto;background:transparent;border-color:transparent;min-width:34px;min-height:34px}
+.icon-btn svg{display:block;width:20px;height:20px}
+#toggle{color:#737b76;border-color:var(--line);background:#f1f3f2}
+#toggle[aria-expanded=false]{color:var(--green)}
+#categories,#table-settings{color:var(--green)}.bar .controls{margin-left:auto;flex-wrap:nowrap;justify-content:flex-end;flex:0 1 auto;min-width:0;max-width:100%}
+.bar .controls input{flex:1 1 220px;width:220px;min-width:0}
+.bar .controls select{flex:0 0 auto;width:clamp(107px,22vw,152px)}
+.bar .controls button{flex:0 0 auto;white-space:nowrap}
+.table-settings-actions{display:flex;justify-content:flex-end}.intro{margin:12px 0}.list-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.92rem}thead{background:var(--soft);text-align:left;color:var(--green)}th,td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}td{overflow-wrap:anywhere}tr.is-current td{background:#f1f8f2}
+tr.workflow-row{cursor:pointer;touch-action:manipulation}tr.workflow-row:hover td{background:#f6faf7}
+th.column-heading{min-width:105px}.column-value{white-space:pre-wrap;min-width:105px;max-width:310px}
+.column-config{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}
+.column-config-controls{display:flex;gap:4px}.column-config-controls button{padding:3px 7px}.column-config input[type=checkbox]{margin:0}
+.column-custom-badge{margin-left:4px}.column-config-name{width:100%}
+.column-heading:first-child{min-width:182px}.column-config input[disabled]{opacity:.6}td button.link{color:var(--green);text-align:left;padding:0;border:0;background:transparent;font-weight:700}.pill{display:inline-block;border-radius:16px;padding:2px 8px;font-size:.75rem;font-weight:700;background:#e5eee8;color:var(--green)}.pill.draft{background:#fff0d6;color:#734b0a}.empty{padding:20px;color:var(--muted);text-align:center}
+.detail{margin-top:14px;padding:16px;border:1px solid var(--line);border-radius:8px;overflow-wrap:anywhere}.detail-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap}.detail h2{font-size:1.35rem}.divider{border-top:1px solid var(--line);margin-top:12px;padding-top:9px}.divider h3{font-size:1rem;margin-bottom:5px}.step-list{padding-left:24px;margin:4px 0}.step-list li{padding:5px 8px}.step-list li::marker{font-weight:750;color:var(--green)}.note{padding:8px 10px;background:#fff7e7;border-left:3px solid #aa761c;margin-top:10px;color:#694609;font-size:.9rem}.tagline{margin-top:6px;color:var(--muted)}
+dialog{width:min(800px,96vw);max-height:91vh;background:white;border:1px solid var(--line);border-radius:10px;padding:16px;color:var(--ink)}dialog::backdrop{background:#233129a6}dialog h2{font-size:1.22rem;margin-bottom:8px}.form{display:grid;gap:10px}.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.field{display:grid;gap:4px;font-weight:600}.field input,.field select,.field textarea{width:100%;font-weight:400}.step-edit{display:grid;gap:8px;border:1px solid var(--line);border-radius:6px;padding:8px;margin:0 0 7px}.step-edit legend{padding:0 4px;color:var(--green);font-weight:700}.form-footer{border-top:1px solid var(--line);padding-top:10px;justify-content:flex-end;background:white}.err{color:#8a301e;min-height:1.15em}.cat-line{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0;gap:8px;flex-wrap:wrap}
+@media(max-width:900px){.workspace{grid-template-columns:minmax(0,1fr)}.bar .controls{margin-left:0}nav{display:flex;flex-wrap:wrap}.cat{border-color:var(--line)}}
+@media(max-width:560px){header{width:calc(100% - 16px);margin:8px auto 12px}h1{font-size:23px}.header-inner .toolbar{gap:6px}.header-inner .toolbar button:not(.icon-btn){padding:.48rem .6rem}.row{grid-template-columns:minmax(0,1fr)}.workspace{padding:0 8px 14px}.header-inner{padding:12px}.detail{padding:10px}th,td{padding:7px 5px}.table-wide{display:none}.bar .controls{gap:5px;width:100%}.bar .controls input{width:auto}.bar .controls select{padding:.48rem .3rem}}
+@page{size:letter portrait;margin:.55in}
+@media print{body{background:white;color:#151515}header,aside,.bar,.intro,.list-wrap,.detail-head .actions,#status,dialog{display:none!important}.workspace{display:block;padding:0;margin:0}main.panel,.detail,.workflow-page,.workflow-page .detail{border:0;box-shadow:none;padding:0;margin:0;max-width:none}.workflow-back{display:none!important}.step-list li{break-inside:avoid}.divider h3{break-after:avoid}}
+.column-config-controls button{min-height:32px}.column-required{padding:4px}
+.column-save{position:sticky;bottom:-16px;background:white;box-shadow:0 -4px 8px #fff;padding:4px 0 12px;z-index:1}
+.column-save p:empty{display:none}.column-save p:not(:empty){padding-bottom:5px}
+#training-column-restore{margin-top:4px}
+@media(max-width:480px){.column-config{grid-template-columns:auto minmax(0,1fr)}.column-config-controls{grid-column:2;justify-self:end}}
+[hidden]{display:none!important}
+.install-btn{flex:none;white-space:nowrap}
+.recovery{max-width:1540px;margin:0 auto 12px;padding:10px 20px;background:#fff7e7;border-left:3px solid #aa761c;color:#694609}.recovery .actions{margin-top:8px}
+.mobile-label{display:none}
+.manage-list{display:grid}
+.manage-entry{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.manage-entry>div:first-child{min-width:0;flex:1 1 210px}
+.manage-entry .actions{margin-left:auto}
+@media screen and (max-width:900px), screen and (max-width:1000px) and (pointer:coarse){
+  .workspace{grid-template-columns:minmax(0,1fr)}
+  #side{position:static;max-height:none}
+  #side .side-head{margin-bottom:0}
+  #side nav:not([hidden]){margin-top:8px}
+  .bar .controls{margin-left:auto}
+  .list-wrap{overflow:visible}
+  .list-wrap :is(table,tbody){display:block;width:100%}
+  .list-wrap thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .list-wrap tbody{display:grid;gap:9px}
+  .list-wrap tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+  .list-wrap tbody td{display:block;min-width:0;max-width:none;white-space:normal;padding:6px 9px;border:0}
+  .list-wrap tbody td:first-child{grid-column:1/-1;border-bottom:1px solid var(--line);background:var(--soft)}
+  .list-wrap .workflow-row td:first-child button.link,.list-wrap td:first-child button.link{min-height:33px;width:100%;overflow-wrap:anywhere}
+  .mobile-label{display:block;font-size:.77rem;color:var(--muted);font-weight:700}
+  .mobile-value{white-space:pre-wrap;overflow-wrap:anywhere}
+  .icon-btn{min-width:44px;min-height:44px}
+  input:not([type=checkbox]),select,textarea{font-size:16px}
+}
+@media screen and (max-width:380px){
+  main.panel{padding-inline:9px}
+  .header-inner .toolbar{gap:5px}
+  .bar .controls input{padding-inline:6px}
+  .bar .controls select{width:106px}
+  dialog{padding:12px}
+}
+</style>
+</head>
+<body>
+<header><div class="masthead">FRANKLIN POWER &amp; LIGHT</div><div class="header-inner">
+<div><h1>FPL Training</h1><p class="small subtitle">Employee workflows and contacts</p></div>
+<div class="toolbar"><button type="button" id="install" class="install-btn" hidden>Install app</button><button id="toggle" class="icon-btn" type="button" aria-controls="side" aria-expanded="true" aria-label="Hide categories" aria-keyshortcuts="Control+Shift+S" title="Hide categories (Ctrl+Shift+S)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="18" height="15" rx="3.5"/><path d="M9 5v14"/></svg></button><button id="undo" type="button" disabled>Undo</button><button id="export" type="button">Export JSON</button><button id="import" type="button">Import JSON</button><input id="file" type="file" accept=".json,application/json" hidden></div>
+</div></header>
+<div id="status" role="status"></div>
+<div id="recovery" class="recovery" role="alert" hidden></div>
+<div class="workspace" id="space">
+<aside class="panel" id="side" aria-label="Categories"><div class="side-head">
+<div class="side-tabs" role="group" aria-label="Reference section"><button class="side-tab" type="button" id="workflows" aria-pressed="true">Workflows</button><button class="side-tab" id="contacts" type="button" aria-pressed="false">Contacts</button></div>
+<button id="categories" class="icon-btn" type="button" aria-label="Manage workflow categories" title="Manage workflow categories">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9.3 3.2h5.4l.6 2.4 1.6.9 2.4-.7 2.7 4.6-1.8 1.8v1.6l1.8 1.8-2.7 4.6-2.4-.7-1.6.9-.6 2.4H9.3l-.6-2.4-1.6-.9-2.4.7L2 15.6l1.8-1.8v-1.6L2 10.4l2.7-4.6 2.4.7 1.6-.9z" transform="translate(0 -1)"/><circle cx="12" cy="12" r="3"/></svg>
+</button></div><nav id="nav" aria-label="Category filter"></nav></aside>
+<main class="panel" id="directory-page">
+<div class="bar"><div class="controls"><input id="search" type="search" aria-label="Search reference" placeholder="Search workflows…"><select id="filter" aria-label="Workflow status"><option value="">Any status</option><option value="Draft">Draft</option><option value="Reviewed">Reviewed</option><option value="Archived">Archived</option></select>
+<button class="icon-btn" type="button" id="table-settings" aria-label="Workflow table settings" title="Workflow table settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9.3 3.2h5.4l.6 2.4 1.6.9 2.4-.7 2.7 4.6-1.8 1.8v1.6l1.8 1.8-2.7 4.6-2.4-.7-1.6.9-.6 2.4H9.3l-.6-2.4-1.6-.9-2.4.7L2 15.6l1.8-1.8v-1.6L2 10.4l2.7-4.6 2.4.7 1.6-.9z" transform="translate(0 -1)"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+<div class="intro small" id="intro"></div>
+<div class="list-wrap" id="list"></div><article id="detail" class="detail" hidden></article>
+</main>
+<main id="workflow-page" class="workflow-page" aria-label="Workflow page" hidden>
+<button id="back-to-workflows" class="workflow-back" type="button">‹ Back to Workflows</button>
+<article id="workflow-detail" class="detail"></article>
+</main>
+</div>
+<dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+<script>
+"use strict";
+/* Rev2: the Add workflow and Add contact buttons are hidden for now.
+   To turn them back on, change SHOW_ADD_BUTTONS to true (that is the only edit needed).
+   The add forms, validation and saving code are all still in this file. */
+const SHOW_ADD_BUTTONS=false;
+const KEY="fpl-training:rev1";            // saved data: unchanged since rev1, so existing saves keep loading
+const UNDO_KEY="fpl-training:rev1:undo";  // undo history lives under its own key
+const UNDO_LIMIT=30, UNDO_BUDGET=2500000; // at most 30 steps, and at most ~2.5 MB of stored text
+const KIND="fpl-training";
+const UNCATEGORIZED="__uncategorized__";
+const TYPES=["workflows","contacts"];
+const BASE_COLUMNS={
+  workflows:[["identity","Workflow",1],["category","Category",1],["owner","Owner",1],["status","Status",1],
+    ["updated","Updated",0],["purpose","Purpose",0],["trigger","When to use",0],["requirements","Before you start",0],
+    ["stepCount","Step count",0],["exceptions","Exceptions and escalation",0],["records","Records to keep",0],["reference","Reference link",0]],
+  contacts:[["identity","Name / role",1],["category","Category",1],["organization","Organization",1],["contact","Phone / email",1],
+    ["role","Role / specialty",0],["phone","Phone",0],["email","Email",0],["website","Website",0],
+    ["when","When to contact",0],["notes","Notes",0],["updated","Updated",0]]
+};
+const $=(id)=>document.getElementById(id);
+const clean=(v,max=3000)=>typeof v==="string"?v.trim().slice(0,max):"";
+const norm=(v)=>String(v??"").normalize("NFKC").trim().toLowerCase();
+const clone=(v)=>JSON.parse(JSON.stringify(v));
+const today=()=>{const t=new Date();return [t.getFullYear(),String(t.getMonth()+1).padStart(2,"0"),String(t.getDate()).padStart(2,"0")].join("-");};
+function h(tag,a={},...children){
+  const n=document.createElement(tag);
+  for(const [k,v] of Object.entries(a)){if(v==null||v===false)continue;
+    if(k==="text")n.textContent=v;
+    else if(k.startsWith("on")&&typeof v==="function")n.addEventListener(k.slice(2),v);
+    else if(k==="class")n.className=v;
+    else if(k==="disabled"||k==="hidden")n[k]=!!v;
+    else n.setAttribute(k,String(v===true?"":v));
+  }
+  n.append(...children.filter((c)=>c!=null&&c!==false));return n;
+}
+function linkValue(v){try{const u=new URL(v);return ["https:","http:"].includes(u.protocol)&&!u.username&&!u.password?u.href:"";}catch(_){return "";}}
+const emailOK=(v)=>/^[^\s@<>?&#]+@[^\s@<>?&#]+\.[^\s@<>?&#]+$/.test(v);
+const CAT=(id,name)=>({id,name});
+const STEP=(title,details)=>({title,details});
+const WF=(id,category,title,owner,purpose,trigger,requirements,steps,exceptions,records)=>({id,category,title,owner,purpose,trigger,requirements,steps,exceptions,records,status:"Draft"});
+const CT=(id,category,name,organization,role,when)=>({id,category,name,organization,role,when});
+const SEED={kind:KIND,version:1,categories:{
+ workflows:[CAT("warehouse","Warehouse & inventory"),CAT("procurement","Purchasing & receiving"),CAT("gis","GIS & records"),CAT("systems","IT & systems")],
+ contacts:[CAT("fpl","FPL internal"),CAT("city","City departments"),CAT("suppliers","Suppliers"),CAT("partners","Utility partners"),CAT("other","Other")]
+},workflows:[
+ WF("stock","warehouse","Check stock and start a reorder","Warehouse / inventory lead","Confirm what is physically available and prepare a request for the right item and quantity.",
+ "At a scheduled stock check, when a crew reports a shortage, or before a planned job.","Inventory item, storage location, unit of measure, known minimum, open orders, and materials already reserved for work.",
+ [STEP("Identify the item","Match the stock label and inventory record. Use manufacturer and part number where available. Distinguish individual pieces, reels, and packs before counting."),
+ STEP("Count usable stock","Count what is available. Record the date and location, and note any damaged or quarantined stock separately. For bulk material, record the unit and whether the amount was measured or estimated."),
+ STEP("Check open demand and orders","Review material already committed to jobs and confirmed incoming quantities. Compare usable availability to the item minimum and expected demand; do not count unconfirmed deliveries as received."),
+ STEP("Prepare the reorder request","Record the requested unit and quantity, reason, needed-by date, preferred or required specification, and relevant part numbers. If an equivalent may be considered, flag it for review rather than assuming it is acceptable."),
+ STEP("Route and track","Send the request through the approved internal purchasing route and track it as requested until purchasing confirms the next step. Do not treat an RFQ or quote as a PO.")],
+ "Ask the inventory lead to review discrepancies, unknown part numbers, and items with no minimum. Flag a job-critical shortage promptly.",
+ "Stock count, reorder request, job reference if applicable, and open-order record."),
+ WF("rfq","procurement","Prepare and compare supplier quotes","Purchasing / requesting department","Collect comparable quotes and preserve the basis for the recommendation.",
+ "When an approved internal request needs supplier pricing or availability.","Item descriptions, quantities and units, part numbers, applicable specifications, approved vendor contacts, and a requested quote date.",
+ [STEP("Build the RFQ","Create one line per item. Enter manufacturer and part number as applicable, requested quantity, unit, and special requirements. Mark equivalency only where authorized."),
+ STEP("Validate the request","Check units, packaging, reply-to address, due date, and delivery location. Include only documents approved for supplier sharing."),
+ STEP("Request comparable quotes","Use the approved purchasing channel and scope. Ask for unit and extended pricing, freight, availability, lead time, quote validity, and any exceptions."),
+ STEP("Compare responses","Confirm each quote covers the requested item and quantity. Compare landed cost and lead time on the same basis. Flag substitutions, minimum order quantities, or missing charges."),
+ STEP("Submit for approval","Record the recommendation and why. Retain the underlying quotes and route them for approval before placing or authorizing an order.")],
+ "Refer ambiguous specifications or proposed equivalents to the responsible FPL reviewer. Follow the City's actual purchasing policy for approvals and vendor selection.",
+ "RFQ, quote responses, comparison, recommendation, and approval/PO reference."),
+ WF("receiving","procurement","Receive and verify a delivery","Receiving / warehouse","Match delivered materials to the order and document any discrepancies before closing it.",
+ "When ordered materials are delivered.","PO, packing slip, approved line items, and access to the receiving or inventory record.",
+ [STEP("Identify the delivery","Confirm the supplier and PO. Verify the shipment is for FPL and set aside any delivery that cannot be matched."),
+ STEP("Count and check each line","Compare the packing slip, labels, part numbers, and units with the PO. Record the quantities that physically arrived and note visible damage or unexpected substitutes."),
+ STEP("Record exceptions","Record short, damaged, or incorrect lines separately with photos or paperwork when appropriate. Keep the unresolved portion open and notify the appropriate internal contact."),
+ STEP("Record and stock accepted material","Enter the accepted quantity, date, receiver, and PO line. Update the stock record and place accepted materials in the designated location."),
+ STEP("Reconcile and close","Match receiving records with the order and invoice through the approved workflow. Close only the quantities verified as complete and keep partial or backordered lines open.")],
+ "Do not treat a packing slip as proof of complete delivery. Route discrepancies or invoice mismatches through purchasing.",
+ "PO, packing slip, receiving quantities, discrepancy notes, stock update, and invoice reference."),
+ WF("materials","warehouse","Record materials issued or returned","Warehouse / crew lead","Keep inventory counts and work-order material records aligned.",
+ "When material is taken from or returned to stock.","Item ID or part number, job/work order, quantity and unit, employee or crew reference, and storage location.",
+ [STEP("Identify the transaction","Record whether material is being issued, returned, or transferred. Confirm the item and unit before changing balances."),
+ STEP("Record issue details","Enter the date, item, quantity, unit, job or work order, and receiving crew or employee. Note the storage location if stock is kept in more than one place."),
+ STEP("Check a return before restocking","Record quantity and condition. Route damaged, opened, or uncertain material for review rather than automatically crediting it as usable."),
+ STEP("Reconcile the record","Update the inventory transaction and check the resulting balance. If an earlier transaction was incorrect, use a documented correction rather than concealing the original entry.")],
+ "Escalate negative balances, unknown material, or unverified returns to the inventory lead.",
+ "Issue/return transaction, work-order reference, quantity/unit, and correction or disposition note when needed."),
+ WF("gis-record","gis","Request and review an asset-record update","Engineering / GIS","Create a traceable record when utility asset information changes.",
+ "After new or changed information is available from an authorized field record, work order, or drawing.","Asset ID or location, source record, collection date, proposed change, and applicable layer or asset type.",
+ [STEP("Locate the existing record","Search for an existing asset using its ID and location. Confirm the owner and layer before creating a new feature or changing a record."),
+ STEP("Document the proposed update","Capture the old and proposed values, source, date, and reason. Separate verified attributes from estimates or missing information."),
+ STEP("Submit for review","Send the change and source reference to the responsible GIS reviewer. Flag ambiguous ownership, possible duplicates, and conflicting coordinates for resolution."),
+ STEP("Verify the published record","After acceptance, confirm that the correct feature and attributes are visible in the intended viewer or field map. Link the final record back to the source work order if applicable.")],
+ "Leave uncertain data flagged for review. This guide covers recordkeeping, not field work, operating procedures, or safety instructions.",
+ "Source evidence, asset ID, change record, reviewer, and verification date.")
+],contacts:[
+ CT("lead","fpl","Engineering & Services Superintendent","Franklin Power & Light","Inventory, engineering, and escalations","Questions about inventory processes, item specifications, or engineering records."),
+ CT("warehouse","fpl","Warehouse / inventory lead","Franklin Power & Light","Stock and receiving","Stock locations, counts, material issues/returns, and receiving discrepancies."),
+ CT("purchasing","city","Purchasing / accounts payable","City of Franklin","Purchasing and invoice routing","PO status, approvals, receiving-to-invoice discrepancies, and vendor records."),
+ CT("it","city","IT support","City of Franklin","System access and support","City computer access, VPN, software permissions, and approved installation requests."),
+ CT("irby","suppliers","Irby","Supplier","Utility material quotes","Add the verified FPL account representative, quote email, and phone number."),
+ CT("wesco","suppliers","Wesco","Supplier","Utility material quotes","Add the verified FPL account representative, quote email, and phone number."),
+ CT("ces","suppliers","City Electric Supply","Supplier","Electrical supply quotes","Add the verified branch/account contact and quote email.")
+]};
+function normalizeColumns(type,raw){
+  const known=new Map(BASE_COLUMNS[type].map(([id,label,show])=>[id,{id,label,show:!!show}]));
+  const saved=new Map();
+  for(const rawCol of Array.isArray(raw)?raw.slice(0,72):[]){
+    const id=clean(rawCol?.id,100);
+    if((!known.has(id)&&!/^custom-[a-z0-9-]+$/i.test(id))||saved.has(id))continue;
+    const base=known.get(id);
+    saved.set(id,{id,label:clean(rawCol.label,80)||base?.label||"Custom column",show:id==="identity"||rawCol.show!==false,
+      ...(base&&id!=="identity"&&rawCol.removed===true?{removed:true}:{})});
+  }
+  for(const [id,base] of known)if(!saved.has(id))saved.set(id,base);
+  const identity=saved.get("identity");saved.delete("identity");
+  return [identity,...saved.values()];
+}
+function normalizeCustom(data,layout){
+  const values=new Map(Array.isArray(data)?data.filter((entry)=>Array.isArray(entry)&&entry.length>=2):[]);
+  return layout.filter((col)=>col.id.startsWith("custom-")).map((col)=>[col.id,clean(values.get(col.id),1200)]).filter(([,v])=>v);
+}
+function checked(raw){
+  if(raw?.kind!==KIND||raw.version!==1||!raw.categories)throw new Error("Choose a JSON backup exported by FPL Training, not an inventory sandbox backup.");
+  const out={kind:KIND,version:1,categories:{},columns:{},workflows:[],contacts:[]};
+  for(const type of TYPES){
+    const cats=raw.categories[type], entries=raw[type];
+    out.columns[type]=normalizeColumns(type,raw.columns?.[type]);
+    if(!Array.isArray(cats)||!Array.isArray(entries)||cats.length>200||entries.length>3000)throw new Error("The backup has an invalid category or entry list.");
+    const catIds=new Set(), catNames=new Set(), ids=new Set();
+    out.categories[type]=cats.map((cat)=>{
+      const id=clean(cat?.id,100),name=clean(cat?.name,80);
+      if(!id||id==="all"||id===UNCATEGORIZED||!name||catIds.has(id)||catNames.has(norm(name)))throw new Error("A category is blank or duplicated.");
+      catIds.add(id);catNames.add(norm(name));return{id,name};
+    });
+    out[type]=entries.map((e)=>{
+      const id=clean(e?.id,100), category=clean(e?.category,100);
+      const title=clean(type==="workflows"?e?.title:e?.name,160);
+      if(!id||!title||ids.has(id)||(category&&!catIds.has(category)))throw new Error("An entry is missing a name, has a duplicate ID, or points to a missing category.");
+      ids.add(id);
+      const base={id,category,updated:clean(e.updated,10),custom:normalizeCustom(e.custom,out.columns[type])};
+      if(type==="contacts")return{...base,name:title,organization:clean(e.organization,180),role:clean(e.role,180),phone:clean(e.phone,80),
+        email:clean(e.email,200),website:linkValue(clean(e.website,1500)),when:clean(e.when,3000),notes:clean(e.notes,3000)};
+      if(!Array.isArray(e.steps)||e.steps.length>150)throw new Error("A workflow has an invalid step list.");
+      const steps=e.steps.map((x)=>({title:clean(x?.title,160),details:clean(x?.details,4000)})).filter((x)=>x.title||x.details);
+      return{...base,title,status:["Draft","Reviewed","Archived"].includes(e.status)?e.status:"Draft",
+        owner:clean(e.owner,160),purpose:clean(e.purpose),trigger:clean(e.trigger),requirements:clean(e.requirements),steps,
+        exceptions:clean(e.exceptions),records:clean(e.records),reference:linkValue(clean(e.reference,1500))};
+    });
+  }
+  return out;
+}
+let db=checked(SEED), mode="workflows", category="", selection="", history=[], startup="";
+// history holds the previous saves as JSON text (newest last). unreadable holds the raw saved text if it could not be read.
+let unreadable=null, dbText="";
+const stamp=(t)=>{let x=5381;for(let i=0;i<t.length;i++)x=((x<<5)+x+t.charCodeAt(i))|0;return t.length+":"+(x>>>0);};
+try{
+  const saved=localStorage.getItem(KEY);
+  if(saved!==null){
+    try{db=checked(JSON.parse(saved));dbText=saved;}
+    catch(_){
+      unreadable=saved;
+      startup="Saved training data could not be read, so nothing will be saved or exported until you choose what to do. Download the unreadable copy below, then import a backup or start from the starter copy.";
+    }
+  }
+}catch(_){startup="This browser is not letting FPL Training read its saved data.";}
+function loadUndo(){
+  // Undo history is only trusted if it was written for exactly the data that is saved now.
+  if(unreadable!==null||!dbText)return;
+  try{
+    const raw=localStorage.getItem(UNDO_KEY);if(!raw)return;
+    const rec=JSON.parse(raw);
+    if(rec?.v===1&&rec.stamp===stamp(dbText)&&Array.isArray(rec.steps))
+      history=rec.steps.filter((t)=>typeof t==="string").slice(-UNDO_LIMIT);
+  }catch(_){history=[];}
+}
+loadUndo();
+function persistUndo(currentText){
+  // Never fails the save. If storage is tight, the oldest undo steps are dropped first.
+  try{
+    while(history.length>UNDO_LIMIT)history.shift();
+    let size=history.reduce((n,t)=>n+t.length,0);
+    while(history.length&&size>UNDO_BUDGET)size-=history.shift().length;
+    for(;;){
+      try{
+        if(!history.length){localStorage.removeItem(UNDO_KEY);return;}
+        localStorage.setItem(UNDO_KEY,JSON.stringify({v:1,stamp:stamp(currentText),steps:history}));return;
+      }catch(e){
+        if(!history.length)return;
+        history.shift();
+      }
+    }
+  }catch(_){}
+}
+function note(message,error=false){$("status").textContent=message;$("status").classList.toggle("problem",error);}
+const blockedMessage="Saved data in this browser could not be read, so this change was not saved. Download the unreadable copy, then import a backup or start from the starter copy.";
+function save(candidate,message){
+  if(unreadable!==null){note(blockedMessage,true);return false;}
+  try{
+    const next=checked(candidate);
+    const text=JSON.stringify(next);
+    localStorage.setItem(KEY,text);
+    history.push(dbText||JSON.stringify(db));   // first change on the starter copy can be undone too
+    db=next;dbText=text;
+    persistUndo(text);
+    note(message);render();return true;
+  }catch(e){
+    note(e.name==="QuotaExceededError"?"Browser storage is full. Your previous data is unchanged.":e.message,true);
+    return false;
+  }
+}
+function undo(){
+  if(unreadable!==null||!history.length)return;
+  const last=history.at(-1);
+  let restored;
+  try{restored=checked(JSON.parse(last));}
+  catch(_){history.pop();persistUndo(dbText);render();note("That undo step was damaged and was skipped. Your current data is unchanged.",true);return;}
+  try{localStorage.setItem(KEY,last);}
+  catch(_){note("Could not save the undo. Your current data is unchanged.",true);return;}
+  history.pop();db=restored;dbText=last;
+  persistUndo(last);render();note("Undid the last change.");
+}
+const downloadText=(text,name,type)=>{
+  const url=URL.createObjectURL(new Blob([text],{type}));
+  const a=h("a",{href:url,download:name});document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+function downloadUnreadable(){
+  if(unreadable===null)return;
+  downloadText(unreadable,"FPL_Training_Unreadable_Save_"+today()+".txt","text/plain");
+  note("Downloaded the unreadable saved text. The saved copy in this browser has not been changed.");
+}
+// Called only after the user explicitly agrees to replace an unreadable save. Keeps a copy under its own key first.
+function releaseUnreadable(){
+  if(unreadable===null)return true;
+  try{localStorage.setItem(KEY+":unreadable-copy",unreadable);}
+  catch(_){note("Could not keep a copy of the unreadable save, so it was not replaced.",true);return false;}
+  return true;
+}
+function drawRecovery(){
+  const box=$("recovery");if(!box)return;
+  box.hidden=unreadable===null;
+  if(unreadable===null)return;
+  box.replaceChildren(h("p",{text:"The saved data in this browser could not be read. Export and saving are turned off so the saved copy is not overwritten."}),
+    h("div",{class:"actions"},
+      h("button",{type:"button",id:"recover-download",class:"primary",text:"Download unreadable save",onclick:downloadUnreadable}),
+      h("button",{type:"button",id:"recover-starter",text:"Replace with starter copy…",onclick:()=>{
+        if(!confirm("Replace the unreadable saved data with the starter copy? A copy of the unreadable text is kept in this browser under its own key. Download it first if you want a file."))return;
+        if(!releaseUnreadable())return;
+        const prev=unreadable;unreadable=null;dbText="";history=[];
+        if(!save(checked(SEED),"Started from the starter copy. The unreadable save was kept as a copy."))unreadable=prev;
+        else{history=[];persistUndo(dbText);drawRecovery();render();}
+      }})));
+}
+function categoryName(type,id){return db.categories[type].find((c)=>c.id===id)?.name||"Uncategorized";}
+function records(){
+  const q=norm($("search").value);
+  return db[mode].filter((r)=> (!category||r.category===(category===UNCATEGORIZED?"":category))&&
+    (mode==="contacts"||!$("filter").value||r.status===$("filter").value)&&
+    (!q||norm([...Object.entries(r).filter(([key])=>key!=="steps"&&key!=="custom").map(([,v])=>v),
+      ...(r.steps||[]).flatMap((s)=>[s.title,s.details]),...r.custom.map(([,v])=>v),categoryName(mode,r.category)].join(" \u0001 ")).includes(q)))
+    .sort((a,b)=>(a.title||a.name).localeCompare(b.title||b.name));
+}
+const compactView=window.matchMedia("(max-width:900px), (max-width:1000px) and (pointer:coarse)");
+function categoryButton(id,title,n){
+  return h("button",{type:"button",class:"cat","aria-current":String(category===id),onclick:()=>{
+    category=id;selection="";
+    if(compactView.matches)setSidebarHidden(true);
+    if(activeWorkflow){returnPoint=null;backToWorkflows();}else render();
+  }},
+    h("span",{text:title}),h("span",{class:"count",text:n}));
+}
+function render(){
+  $("undo").disabled=!history.length;
+  $("directory-page").hidden=!!activeWorkflow;
+  $("workflow-page").hidden=!activeWorkflow;
+  if(category&&category!==UNCATEGORIZED&&!db.categories[mode].some((c)=>c.id===category))category="";
+  const workflow=mode==="workflows";
+  const unfiled=db[mode].filter((r)=>!r.category).length;
+  $("nav").replaceChildren(categoryButton("","All "+mode,db[mode].length),
+    ...db.categories[mode].map((c)=>categoryButton(c.id,c.name,db[mode].filter((r)=>r.category===c.id).length)),
+    ...((unfiled||category===UNCATEGORIZED)?[categoryButton(UNCATEGORIZED,"Uncategorized",unfiled)]:[]));
+  $("workflows").setAttribute("aria-pressed",String(workflow));$("contacts").setAttribute("aria-pressed",String(!workflow));
+  const gearLabel="Manage "+(workflow?"workflow":"contact")+" categories";
+  $("categories").setAttribute("aria-label",gearLabel);
+  $("categories").setAttribute("title",gearLabel);
+  if(activeWorkflow){renderWorkflowPage(activeWorkflow);return;}
+  $("workflow-detail").replaceChildren();
+  document.title="FPL Training";
+  const rows=records();
+  const tableLabel=(workflow?"Workflow":"Contact")+" settings";
+  $("table-settings").setAttribute("aria-label",tableLabel);
+  $("table-settings").setAttribute("title",tableLabel);
+  $("filter").hidden=!workflow;
+  $("search").placeholder=workflow?"Search workflows…":"Search contacts…";
+  $("intro").textContent=workflow?rows.length+" workflow"+(rows.length===1?"":"s")+(category?" in "+categoryName(mode,category):"")+
+    " · Drafts need local review before employee use.":rows.length+" contact"+(rows.length===1?"":"s")+
+    (category?" in "+categoryName(mode,category):"")+" · Confirm contact details before relying on them.";
+  $("list").replaceChildren();
+  if(!rows.length)$("list").append(h("p",{class:"empty",text:"No matching "+mode+"."}));
+  else {
+    const cols=db.columns[mode].filter((c)=>c.show&&!c.removed);
+    const table=h("table",{role:"table","aria-label":workflow?"Workflows":"Contacts"},h("thead",{role:"rowgroup"},h("tr",{role:"row"},...cols.map((c)=>h("th",{role:"columnheader",text:c.label,scope:"col",class:"column-heading"})))));
+    const body=h("tbody",{role:"rowgroup"});
+    for(const r of rows){
+      const open=()=>{
+        if(workflow){openWorkflow(r.id);return;}
+        selection=r.id;render();const heading=$("record-title");heading?.focus();heading?.scrollIntoView({block:"nearest"});
+      };
+      // The title button opens on click or Enter. For workflows the whole row also opens on one click,
+      // except when the click lands on a control inside the row, or finishes selecting text.
+      const choose=h("button",{type:"button",class:"link",id:"entry-"+r.id,
+        "aria-expanded":workflow?null:String(selection===r.id),
+        "aria-controls":workflow?"workflow-page":"detail",text:r.title||r.name,
+        onclick:(ev)=>{ev.stopPropagation();open();}});
+      const row=h("tr",{role:"row",class:(workflow?"workflow-row ":"")+(selection===r.id?"is-current":""),
+        onclick:workflow?(ev)=>{
+          if(ev.target.closest&&ev.target.closest("a,button,input,select,textarea,label,summary,[role=button],[role=checkbox],[contenteditable]"))return;
+          if(String(window.getSelection?.()||"").length)return;
+          open();
+        }:null});
+      row.append(...cols.map((c)=>{
+        if(c.id==="identity")return h("td",{role:"cell"},choose,!workflow&&r.role?h("p",{class:"small",text:r.role}):null);
+        const label=h("span",{class:"mobile-label","aria-hidden":"true",text:c.label});
+        if(c.id==="status")return h("td",{role:"cell"},label,h("span",{class:"pill"+(r.status==="Draft"?" draft":""),text:r.status}));
+        const value=c.id==="category"?categoryName(mode,r.category):c.id==="contact"?[r.phone,r.email].filter(Boolean).join(" · "):
+          c.id==="stepCount"?String(r.steps.length):c.id.startsWith("custom-")?new Map(r.custom).get(c.id):r[c.id];
+        return h("td",{role:"cell",class:"column-value"},label,h("span",{class:"mobile-value",text:value||"—"}));
+      }));
+      body.append(row);
+    }
+    table.append(body);$("list").append(table);
+  }
+  const r=rows.find((r)=>r.id===selection);
+  if(!r)selection="";
+  drawDetail(r);
+}
+const WORKFLOW_HASH="#workflow/";
+let activeWorkflow="",returnPoint=null, acceptedRoute={url:window.location.href,state:window.history.state};
+function workflowFromHash(){
+  const hash=window.location.hash;
+  if(!hash.startsWith(WORKFLOW_HASH))return "";
+  try{return decodeURIComponent(hash.slice(WORKFLOW_HASH.length))||"";}
+  catch(_){return "";}
+}
+function syncWorkflowRoute(){
+  const next=workflowFromHash(), previous=activeWorkflow;
+  if(next===previous)return;
+  if($("dialog").open){
+    if(!allowDiscard()){
+      // Restore the workflow after a cancelled same-document Back navigation.
+      if(previous){
+        try{window.history.pushState(acceptedRoute.state,"",WORKFLOW_HASH+encodeURIComponent(previous));}
+        catch(_){window.location.hash=WORKFLOW_HASH+encodeURIComponent(previous);}
+      }else if(window.history.state?.openedFromList){
+        window.history.back();
+      }else{
+        try{window.history.replaceState(acceptedRoute.state,"",acceptedRoute.url);}
+        catch(_){window.location.hash="";}
+      }
+      return;
+    }
+    closeDialog();
+  }
+  activeWorkflow=next;
+  acceptedRoute={url:window.location.href,state:window.history.state};
+  if(next){
+    if(mode!=="workflows"){
+      mode="workflows";category="";$("search").value="";$("filter").value="";
+    }
+    selection="";
+  }
+  render();
+  if(next){
+    window.scrollTo(0,0);
+    $("record-title")?.focus({preventScroll:true});
+  }else{
+    const target=returnPoint&&returnPoint.id===previous?returnPoint:null;
+    ($("entry-"+previous)||$("search")).focus({preventScroll:true});
+    if(target)window.scrollTo(target.x,target.y);
+    else window.scrollTo(0,0);
+    returnPoint=null;
+  }
+}
+function openWorkflow(id){
+  if(activeWorkflow===id)return;
+  if(!activeWorkflow)returnPoint={id,x:window.scrollX,y:window.scrollY};
+  const fragment=WORKFLOW_HASH+encodeURIComponent(id);
+  try{window.history.pushState({fplWorkflow:id,openedFromList:!activeWorkflow},"",fragment);}
+  catch(_){window.location.hash=fragment;}
+  syncWorkflowRoute();
+}
+function backToWorkflows(){
+  if(window.history.state?.fplWorkflow===activeWorkflow&&window.history.state.openedFromList){
+    window.history.back();
+    return;
+  }
+  try{window.history.replaceState(null,"",window.location.href.split("#")[0]);}
+  catch(_){window.location.hash="";}
+  syncWorkflowRoute();
+}
+function renderWorkflowPage(id){
+  const workflow=db.workflows.find((r)=>r.id===id);
+  document.title=(workflow?.title||"Workflow not found")+" | FPL Training";
+  drawDetail(null,$("detail"),"contacts");
+  if(workflow){drawDetail(workflow,$("workflow-detail"),"workflows");return;}
+  const box=$("workflow-detail");
+  box.hidden=false;
+  box.replaceChildren(h("h2",{id:"record-title",tabindex:"-1",text:"Workflow not found"}),
+    h("p",{class:"small",text:"This workflow is no longer in this copy of FPL Training."}));
+}
+
+function changeMode(to){
+  if(to===mode){
+    if(activeWorkflow)backToWorkflows();
+    return;
+  }
+  mode=to;category="";selection="";$("search").value="";$("filter").value="";
+  if(activeWorkflow){returnPoint=null;backToWorkflows();}else render();
+}
+function section(title,value){
+  return value?h("section",{class:"divider"},h("h3",{text:title}),h("p",{class:"long",text:value})):null;
+}
+function external(label,url){return url?h("a",{href:url,target:"_blank",rel:"noopener noreferrer",text:label}):null;}
+function drawDetail(r,box=$("detail"),t=mode){
+  box.hidden=!r;box.replaceChildren();if(!r)return;
+  box.append(h("div",{class:"detail-head"},
+    h("div",{},h("h2",{id:"record-title",tabindex:"-1",text:r.title||r.name}),
+      h("p",{class:"small tagline",text:["FPL Training",categoryName(t,r.category),r.status,r.updated?"Updated "+r.updated:""].filter(Boolean).join(" · ")})),
+    h("div",{class:"actions"},
+      t==="contacts"?h("button",{type:"button",id:"close-detail",text:"Close details",onclick:()=>{
+        selection="";render();$("search").focus();
+      }}):null,
+      h("button",{type:"button",id:"edit-record",text:"Edit",onclick:()=>editRecord(t,r)}),
+      h("button",{type:"button",text:"Print / Save PDF",onclick:()=>window.print()}),
+      h("button",{type:"button",class:"danger",text:"Delete",onclick:()=>deleteRecord(t,r)}))));
+  const customDetails=db.columns[t].filter((c)=>c.id.startsWith("custom-")).map((c)=>section(c.label,new Map(r.custom).get(c.id))).filter(Boolean);
+  if(t==="contacts"){
+    const tel=r.phone.replace(/[^0-9+]/g,"");
+    box.append(...[
+      section("Organization / role",[r.organization,r.role].filter(Boolean).join(" · ")),
+      r.phone||r.email||r.website?h("section",{class:"divider"},h("h3",{text:"Contact details"}),
+        r.phone?h("p",{},tel?h("a",{href:"tel:"+tel,text:r.phone}):r.phone):null,
+        r.email?h("p",{},emailOK(r.email)?h("a",{href:"mailto:"+r.email,text:r.email}):r.email):null,
+        r.website?h("p",{},external("Open contact website",r.website)):null):null,
+      section("When to contact",r.when),section("Notes",r.notes),...customDetails].filter(Boolean));
+    return;
+  }
+  if(r.status==="Draft")box.append(h("p",{class:"note",text:"Draft for supervisor review. This is not an approved FPL procedure and does not replace approved safety or operating instructions."}));
+  if(r.status==="Archived")box.append(h("p",{class:"note",text:"Archived reference. Confirm the current procedure before use."}));
+  box.append(...[section("Owner / responsible role",r.owner),section("Purpose",r.purpose),section("When to use",r.trigger),
+    section("Before you start",r.requirements),
+    h("section",{class:"divider"},h("h3",{text:"Steps"}),r.steps.length?
+      h("ol",{class:"step-list"},...r.steps.map((s)=>h("li",{},s.title?h("strong",{text:s.title}):null,
+        s.details?h("p",{class:"long",text:s.details}):null))):h("p",{class:"small",text:"No steps added."})),
+    section("Exceptions and escalation",r.exceptions),section("Records to keep",r.records),
+    r.reference?h("section",{class:"divider"},h("h3",{text:"Reference"}),external("Open reference",r.reference)):null,...customDetails].filter(Boolean));
+}
+function deleteRecord(type,r){
+  const noun=type==="workflows"?"Workflow":"Contact";
+  if(!confirm("Delete "+noun.toLowerCase()+" “"+(r.title||r.name)+"”? You can restore it with Undo."))return false;
+  const next=clone(db);next[type]=next[type].filter((e)=>e.id!==r.id);
+  if(!save(next,noun+" deleted. Use Undo to restore it."))return false;
+  if(type==="workflows"&&activeWorkflow===r.id)backToWorkflows();
+  return true;
+}
+let dialogGuard=null, dialogReturn=null;
+const isDirty=()=>$("dialog").open&&!!dialogGuard?.dirty();
+function allowDiscard(){return !isDirty()||confirm("Discard unsaved "+dialogGuard.label+" changes?");}
+function closeDialog(){
+  dialogGuard=null;dialogReturn=null;$("dialog").close();
+}
+function cancelDialog(){
+  if(!allowDiscard())return;
+  const back=dialogReturn;
+  closeDialog();
+  if(back)back();
+}
+function protectDialog(dirty,label,back=null){dialogGuard={dirty,label};dialogReturn=back;}
+function pop(title){
+  const d=$("dialog");
+  if(d.open)closeDialog();
+  d.replaceChildren(h("h2",{id:"dialog-title",text:title}));
+  return d;
+}
+function input(label,value,opts={}){
+  const {type="text",max=160,rows=3}=opts;
+  const control=h(type==="textarea"?"textarea":"input",{type:type==="textarea"?null:type,maxlength:max,rows:type==="textarea"?rows:null});
+  control.value=value||"";
+  return [h("label",{class:"field"},h("span",{text:label}),control),control];
+}
+function select(label,options,value){
+  const control=h("select");
+  for(const [v,t] of options)control.append(h("option",{value:v,text:t}));
+  control.value=value;
+  return [h("label",{class:"field"},h("span",{text:label}),control),control];
+}
+const newId=()=>globalThis.crypto?.randomUUID?.()||("fpl-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2));
+function editRecord(type,entry,{back=null,afterSave=null}={}){
+  const w=type==="workflows", noun=w?"workflow":"contact", d=pop((entry?"Edit ":"Add ")+noun), fields={};
+  const draft=entry?clone(entry):{id:newId(),category:type!==mode||category===UNCATEGORIZED?"":category,status:"Draft",steps:[]};
+  const form=h("form",{class:"form",onsubmit:(ev)=>{ev.preventDefault();finish();}});
+  function f(k,label,opt){const [wrap,control]=input(label,draft[k],opt);fields[k]=control;return wrap;}
+  function s(k,label,options){const [wrap,control]=select(label,options,draft[k]??"");fields[k]=control;return wrap;}
+  const row=(...x)=>h("div",{class:"row"},...x);
+  const categoryField=s("category","Category",[["","Uncategorized"],...db.categories[type].map(c=>[c.id,c.name])]);
+  const issue=h("p",{class:"err",role:"status"});
+  let stepList;
+  if(w){
+    form.append(f("title","Workflow title"),row(categoryField,s("status","Status",["Draft","Reviewed","Archived"].map(x=>[x,x]))),
+      row(f("owner","Owner / responsible role"),f("reference","Reference link",{type:"url",max:1500})),
+      f("purpose","Purpose",{type:"textarea",max:3000,rows:2}),row(f("trigger","When to use",{type:"textarea",max:3000}),
+      f("requirements","Before you start",{type:"textarea",max:3000})));
+    stepList=h("div",{id:"training-step-edit"});
+    const add=h("button",{type:"button",id:"training-add-step",text:"Add step",onclick:()=>{
+      if(draft.steps.length>=150)return;
+      draft.steps.push({title:"",details:""});drawSteps();stepList.querySelector("fieldset:last-child input")?.focus();
+    }});
+    function drawSteps(){
+      stepList.replaceChildren();
+      draft.steps.forEach((st,i)=>{
+        const [tw,ti]=input("Step title",st.title),[dw,di]=input("Instructions",st.details,{type:"textarea",max:4000});
+        ti.addEventListener("input",()=>{st.title=ti.value;});
+        di.addEventListener("input",()=>{st.details=di.value;});
+        const move=(to)=>{ [draft.steps[i],draft.steps[to]]=[draft.steps[to],draft.steps[i]];drawSteps(); };
+        stepList.append(h("fieldset",{class:"step-edit"},h("legend",{text:"Step "+(i+1)}),tw,dw,
+          h("div",{class:"actions"},
+            h("button",{type:"button",disabled:i===0,text:"Move up",onclick:()=>move(i-1)}),
+            h("button",{type:"button",disabled:i===draft.steps.length-1,text:"Move down",onclick:()=>move(i+1)}),
+            h("button",{type:"button",class:"danger",text:"Remove step",onclick:()=>{draft.steps.splice(i,1);drawSteps();add.focus();}}))));
+      });
+      add.disabled=draft.steps.length>=150;
+    }
+    if(!draft.steps.length)draft.steps.push({title:"",details:""});
+    drawSteps();
+    form.append(h("div",{},h("h3",{text:"Steps"}),stepList,add),
+      row(f("exceptions","Exceptions and escalation",{type:"textarea",max:3000}),f("records","Records to keep",{type:"textarea",max:3000})));
+  }else{
+    form.append(f("name","Name or position"),row(categoryField,f("organization","Organization",{max:180})),
+      row(f("role","Role / specialty",{max:180}),f("phone","Phone",{type:"tel",max:80})),
+      row(f("email","Email",{type:"email",max:200}),f("website","Website or directory link",{type:"url",max:1500})),
+      f("when","When to contact",{type:"textarea",max:3000}),f("notes","Notes",{type:"textarea",max:3000}));
+  }
+  const customControls=new Map();
+  const customColumns=db.columns[type].filter((c)=>c.id.startsWith("custom-"));
+  if(customColumns.length){
+    const savedCustom=new Map(draft.custom||[]);
+    form.append(h("section",{class:"form divider"},h("h3",{text:"Custom fields"}),
+      ...customColumns.map((c)=>{
+        const [wrap,control]=input(c.label,savedCustom.get(c.id),{type:"textarea",rows:2,max:1200});
+        customControls.set(c.id,control);return wrap;
+      })));
+  }
+  const fieldValues=(trim=false)=>Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,trim?v.value.trim():v.value]));
+  const customValues=()=>[...customControls].map(([id,control])=>[id,control.value]);
+  const snapshot=()=>JSON.stringify([fieldValues(),customValues(),draft.steps]);
+  const initial=snapshot();
+  protectDialog(()=>snapshot()!==initial,noun,back);
+  function finish(){
+    const data={...draft,custom:customValues(),...fieldValues(true),updated:today()};
+    if(!(w?data.title:data.name)){issue.textContent=w?"Enter a workflow title.":"Enter a name or position.";return;}
+    if(w&&data.status==="Reviewed"&&(!data.owner||!data.steps.some((v)=>v.title.trim()&&v.details.trim()))){
+      issue.textContent="Add an owner and at least one complete step before marking it Reviewed.";return;
+    }
+    if(!w&&data.email&&!emailOK(data.email)){issue.textContent="Enter a valid email address.";return;}
+    const url=w?data.reference:data.website;
+    if(url&&!linkValue(url)){issue.textContent="Use a complete http or https link.";return;}
+    const next=clone(db), at=next[type].findIndex((e)=>e.id===data.id);
+    if(at<0)next[type].push(data);else next[type][at]=data;
+    if(!save(next,(w?"Workflow":"Contact")+" saved.")){issue.textContent=$("status").textContent;return;}
+    closeDialog();
+    if(afterSave){afterSave();return;}
+    if(w&&activeWorkflow===data.id){render();$("record-title")?.focus({preventScroll:true});return;}
+    category=data.category;selection=w?"":data.id;$("search").value="";$("filter").value="";render();
+  }
+  form.append(issue,h("div",{class:"actions form-footer"},h("button",{type:"button",text:"Cancel",onclick:cancelDialog}),
+    h("button",{type:"submit",id:"training-save",class:"primary",text:"Save "+noun})));
+  d.append(form);d.showModal();(fields.title||fields.name).focus();
+}
+function openSettings(type=mode){
+  const w=type==="workflows", d=pop(w?"Workflow settings":"Contact settings");
+  const back=()=>openSettings(type);
+  d.append(h("div",{class:"form"},
+    h("div",{class:"actions"},
+      SHOW_ADD_BUTTONS?h("button",{type:"button",id:w?"training-add-workflow":"training-add-contact",class:"primary",text:w?"Add workflow":"Add contact",onclick:()=>editRecord(type,undefined,{back})}):null,
+      h("button",{type:"button",id:"training-manage-records",text:w?"Manage workflows":"Manage contacts",onclick:()=>manageRecords(type)}),
+      h("button",{type:"button",id:"training-manage-columns",text:"Manage columns",onclick:()=>manageColumns(type,back)})),
+    h("div",{class:"actions form-footer"},h("button",{type:"button",text:"Close",onclick:closeDialog}))));
+  d.showModal();
+}
+function manageRecords(type,query=""){
+  const w=type==="workflows",noun=w?"workflow":"contact",d=pop("Manage "+type);
+  const list=h("div",{class:"manage-list"}),summary=h("p",{class:"small",role:"status"}),error=h("p",{class:"err",role:"status"});
+  const [label,search]=input("Search all "+type,query,{type:"search",max:200});
+  search.setAttribute("id","training-manage-search");
+  const reopen=()=>manageRecords(type,search.value);
+  function draw(){
+    const q=norm(search.value);
+    const rows=db[type].filter(r=>!q||norm([r.title||r.name,r.owner||r.organization,r.role,r.email,r.phone,categoryName(type,r.category)].filter(Boolean).join(" ")).includes(q))
+      .sort((a,b)=>(a.title||a.name).localeCompare(b.title||b.name));
+    summary.textContent=rows.length+" "+(rows.length===1?noun:type);
+    list.replaceChildren(...rows.map(r=>{
+      const name=r.title||r.name;
+      const edit=()=>editRecord(type,r,{back:reopen,afterSave:reopen});
+      return h("div",{class:"manage-entry"},
+        h("div",{},h("strong",{text:name}),h("p",{class:"small",text:[categoryName(type,r.category),w?r.status:r.organization].filter(Boolean).join(" · ")})),
+        h("div",{class:"actions"},
+          h("button",{type:"button",text:"Edit","aria-label":"Edit "+name,onclick:edit}),
+          h("button",{type:"button",class:"danger",text:"Delete","aria-label":"Delete "+name,onclick:()=>{
+            const ok=deleteRecord(type,r);
+            if(ok){error.textContent="";draw();search.focus();}
+            else if($("status").classList.contains("problem"))error.textContent=$("status").textContent;
+          }})));
+    }));
+  }
+  search.addEventListener("input",draw);
+  dialogReturn=()=>openSettings(type);
+  d.append(h("div",{class:"form"},label,summary,list,error,
+    h("div",{class:"actions form-footer"},h("button",{type:"button",text:"Back to settings",onclick:cancelDialog}),
+      h("button",{type:"button",text:"Close",onclick:closeDialog}))));
+  draw();d.showModal();search.focus();
+}
+function manageColumns(type=mode,back=null){
+  const d=pop((type==="workflows"?"Workflow":"Contact")+" table columns");
+  const original=clone(db.columns[type]);
+  const cols=original.filter(c=>!c.removed).map(clone);
+  const removed=original.filter(c=>c.removed).map(clone);
+  const rows=h("div",{id:"training-column-config"});
+  const restore=h("div",{id:"training-column-restore"});
+  const error=h("p",{class:"err",role:"status"});
+  const summary=h("p",{class:"small",role:"status"});
+  const add=h("button",{type:"button",id:"training-add-column",text:"Add custom column",onclick:()=>{
+    if(cols.length+removed.length>=60)return;
+    const id="custom-"+newId();cols.push({id,label:"",show:true});draw();$(id)?.focus();
+  }});
+  const pendingDeletes=()=>original.filter(c=>c.id.startsWith("custom-")&&!cols.some(v=>v.id===c.id));
+  const layout=()=>[...cols,...removed];
+  const initial=JSON.stringify(layout());
+  protectDialog(()=>JSON.stringify(layout())!==initial,"column",back);
+  function draw(){
+    rows.replaceChildren();add.disabled=cols.length+removed.length>=60;
+    const count=pendingDeletes().length;
+    summary.textContent=count?count+" custom "+(count===1?"column":"columns")+" marked for deletion. Save columns to apply.":"";
+    cols.forEach((col,i)=>{
+      const buttonLabel=col.label||"untitled column";
+      const custom=col.id.startsWith("custom-");
+      const visibility=h("input",{type:"checkbox",disabled:i===0,"aria-label":"Show "+buttonLabel,
+        onchange:(ev)=>{col.show=ev.target.checked;}});
+      visibility.checked=col.show;
+      const label=h("input",{class:"column-config-name",id:custom?col.id:"column-label-"+col.id,
+        type:"text",maxlength:80,placeholder:"Column title","aria-label":"Column title for "+buttonLabel,
+        oninput:(ev)=>{col.label=ev.target.value;}});
+      label.value=col.label;
+      const refocusLabel=()=>$(label.id)?.focus();
+      const move=(to)=>{[cols[i],cols[to]]=[cols[to],cols[i]];draw();refocusLabel();};
+      const deleteColumn=()=>{
+        if(i===0)return;
+        if(!custom)removed.push({...col,removed:true});
+        cols.splice(i,1);draw();
+        const next=cols[Math.min(i,cols.length-1)].id;
+        $(next.startsWith("custom-")?next:"column-label-"+next)?.focus();
+      };
+      rows.append(h("div",{class:"column-config"},visibility,label,h("div",{class:"column-config-controls"},
+        h("button",{type:"button",disabled:i<=1,text:"↑","aria-label":"Move "+buttonLabel+" up",onclick:()=>move(i-1)}),
+        h("button",{type:"button",disabled:i===0||i===cols.length-1,text:"↓","aria-label":"Move "+buttonLabel+" down",onclick:()=>move(i+1)}),
+        i===0?h("span",{class:"small column-required",text:"Required"}):
+          h("button",{type:"button",class:custom?"danger":"",text:custom?"Delete":"Remove",
+            "aria-label":(custom?"Delete ":"Remove ")+buttonLabel+" column",onclick:deleteColumn}))));
+    });
+    restore.hidden=!removed.length;
+    restore.replaceChildren(h("h3",{text:"Restore built-in columns"}),
+      ...removed.map((col)=>h("div",{class:"cat-line"},h("span",{text:col.label}),
+        h("button",{type:"button",text:"Restore","aria-label":"Restore "+col.label+" column",onclick:()=>{
+          const i=removed.findIndex(c=>c.id===col.id);
+          if(i<0)return;
+          removed.splice(i,1);cols.push({id:col.id,label:col.label,show:true});draw();
+          $("column-label-"+col.id)?.focus();
+        }}))));
+  }
+  function finish(){
+    const names=new Set();
+    for(const c of cols){
+      const name=norm(c.label);
+      if(!name){error.textContent="Enter a title for every column.";return;}
+      if(names.has(name)){error.textContent="Use a different title for each column.";return;}
+      names.add(name);
+    }
+    const deleted=pendingDeletes();
+    if(deleted.length){
+      const ids=new Set(deleted.map(c=>c.id));
+      const affected=db[type].filter(r=>r.custom.some(([id])=>ids.has(id))).length;
+      if(!confirm("Delete "+deleted.map(c=>"“"+c.label+"”").join(", ")+"? This also clears those fields from "+affected+
+        (affected===1?" entry with a saved value.":" entries with saved values.")+" You can use Undo after saving."))return;
+    }
+    const next=clone(db);next.columns[type]=layout();
+    if(save(next,deleted.length?"Column settings saved. Use Undo to restore deleted columns and values.":"Column settings saved.")){closeDialog();if(back)back();else $("table-settings").focus();}
+    else error.textContent=$("status").textContent;
+  }
+  draw();
+  d.append(h("div",{class:"form"},
+    h("p",{class:"small",text:"Uncheck to hide a column. Remove a built-in column to take it out of this layout without losing its data. Deleting a custom column also removes its saved values. The first column stays so you can open entries."}),
+    rows,add,restore,h("div",{class:"column-save"},
+      summary,error,h("div",{class:"actions form-footer"},
+        h("button",{type:"button",text:"Cancel",onclick:cancelDialog}),
+        h("button",{type:"button",class:"primary",id:"training-save-columns",text:"Save columns",onclick:finish})))));
+  d.showModal();
+}
+
+function manageCategories(){
+  const type=mode,d=pop("Manage "+(type==="workflows"?"workflow":"contact")+" categories");
+  const box=h("div"), issue=h("p",{class:"err",role:"status"});
+  const field=h("input",{type:"text",maxlength:80,id:"training-category-name","aria-label":"Category name",placeholder:"Category name"});
+  let editing="", originalName="";
+  protectDialog(()=>field.value!==originalName,"category");
+  const add=h("button",{type:"button",id:"training-category-save",text:"Add category",onclick:commit});
+  function reset(){editing="";originalName="";field.value="";add.textContent="Add category";}
+  function commit(){
+    const name=field.value.trim();
+    if(!name){issue.textContent="Enter a category name.";return;}
+    if(db.categories[type].some((c)=>c.id!==editing&&norm(c.name)===norm(name))){issue.textContent="That category already exists.";return;}
+    const next=clone(db);
+    if(editing)next.categories[type].find((c)=>c.id===editing).name=name;
+    else next.categories[type].push({id:newId(),name});
+    if(save(next,"Categories updated.")){reset();issue.textContent="";draw();}
+    else issue.textContent=$("status").textContent;
+  }
+  function draw(){
+    box.replaceChildren();
+    for(const c of db.categories[type]){
+      const n=db[type].filter((r)=>r.category===c.id).length;
+      box.append(h("div",{class:"cat-line"},h("span",{text:c.name+" ("+n+")"}),h("div",{class:"actions"},
+        h("button",{type:"button",text:"Rename","aria-label":"Rename "+c.name,onclick:()=>{if(!allowDiscard())return;editing=c.id;originalName=c.name;field.value=c.name;add.textContent="Save name";field.focus();}}),
+        h("button",{type:"button",class:"danger",text:"Delete","aria-label":"Delete "+c.name,onclick:()=>{
+          if(editing===c.id&&!allowDiscard())return;
+          if(!confirm("Delete category “"+c.name+"”? "+(n?n+" entries will move to Uncategorized. ":"")+"No entries will be deleted."))return;
+          const next=clone(db);next.categories[type]=next.categories[type].filter((item)=>item.id!==c.id);
+          next[type].forEach((r)=>{if(r.category===c.id)r.category="";});
+          if(save(next,"Category deleted. Its entries were kept.")){if(editing===c.id)reset();draw();}
+          else issue.textContent=$("status").textContent;
+        }}))));
+    }
+  }
+  field.addEventListener("keydown",(ev)=>{if(ev.key==="Enter"){ev.preventDefault();commit();}});
+  d.append(box,issue,h("div",{class:"actions"},field,add,h("button",{type:"button",class:"ghost",text:"Clear",onclick:()=>{if(allowDiscard())reset();}})),
+    h("div",{class:"actions form-footer"},h("button",{type:"button",text:"Close",onclick:cancelDialog})));
+  draw();d.showModal();field.focus();
+}
+function exportJSON(){
+  if(unreadable!==null){
+    note("Export blocked: the saved data could not be read, and exporting now would back up the starter copy instead of your data. Use “Download unreadable save” to keep the saved text.",true);
+    return;
+  }
+  downloadText(JSON.stringify(db,null,2),"FPL_Training_Backup_"+today()+".json","application/json");
+  note("Exported workflows, contacts, and categories.");
+}
+async function importJSON(file){
+  if(!file)return false;
+  try{
+    if(file.size>30*1024*1024)throw new Error("This backup is larger than 30 MB.");
+    const valid=checked(JSON.parse(await file.text()));
+    const wasUnreadable=unreadable!==null;
+    if(!confirm(wasUnreadable?"The saved data in this browser could not be read. Replace it with this backup? A copy of the unreadable text is kept in this browser under its own key.":
+      "Replace the workflows, contacts, and categories in this browser with this backup? You can undo once the import is complete."))return false;
+    if(wasUnreadable){
+      if(!releaseUnreadable())return false;
+      const prev=unreadable;unreadable=null;history=[];dbText="";
+      if(!save(valid,"Imported "+file.name+". The unreadable save was kept as a copy.")){unreadable=prev;return false;}
+      history=[];persistUndo(dbText);drawRecovery();render();return true;
+    }
+    return save(valid,"Imported "+file.name+".");
+  }catch(e){note("Import not completed: "+e.message,true);return false;}
+}
+let desktopCollapsed=false;
+function setSidebarHidden(hidden){
+  const compact=compactView.matches;
+  const focusedInside=$(compact?"nav":"side").contains(document.activeElement);
+  if(!compact)desktopCollapsed=hidden;
+  $("side").hidden=!compact&&hidden;
+  $("nav").hidden=compact&&hidden;
+  $("space").classList.toggle("no-sidebar",!compact&&hidden);
+  $("toggle").setAttribute("aria-controls",compact?"nav":"side");
+  const label=hidden?"Show categories":"Hide categories";
+  $("toggle").setAttribute("aria-expanded",String(!hidden));
+  $("toggle").setAttribute("aria-label",label);
+  $("toggle").setAttribute("title",label+" (Ctrl+Shift+S)");
+  if(hidden&&focusedInside)$("toggle").focus();
+}
+function toggleSidebar(){setSidebarHidden(!$(compactView.matches?"nav":"side").hidden);}
+const resetSidebar=()=>setSidebarHidden(compactView.matches||desktopCollapsed);
+if(compactView.addEventListener)compactView.addEventListener("change",resetSidebar);
+else compactView.addListener(resetSidebar);
+resetSidebar();
+$("dialog").addEventListener("cancel",(ev)=>{ev.preventDefault();cancelDialog();});
+window.addEventListener("beforeunload",(ev)=>{
+  if(isDirty()){ev.preventDefault();ev.returnValue="";}
+});
+$("toggle").addEventListener("click",toggleSidebar);
+document.addEventListener("keydown",(ev)=>{
+  if(!ev.ctrlKey||!ev.shiftKey||ev.altKey||ev.metaKey||ev.key.toLowerCase()!=="s"||ev.repeat||$("dialog").open)return;
+  ev.preventDefault();
+  toggleSidebar();
+});
+$("workflows").addEventListener("click",()=>changeMode("workflows"));
+$("contacts").addEventListener("click",()=>changeMode("contacts"));
+$("search").addEventListener("input",render);$("filter").addEventListener("change",render);
+$("categories").addEventListener("click",manageCategories);
+$("undo").addEventListener("click",undo);$("export").addEventListener("click",exportJSON);
+$("table-settings").addEventListener("click",()=>openSettings());
+$("import").addEventListener("click",()=>$("file").click());
+$("file").addEventListener("change",async(e)=>{const file=e.target.files?.[0];e.target.value="";await importJSON(file);});
+$("back-to-workflows").addEventListener("click",backToWorkflows);
+window.addEventListener("popstate",syncWorkflowRoute);
+window.addEventListener("hashchange",syncWorkflowRoute);
+if(workflowFromHash())syncWorkflowRoute();else render();
+drawRecovery();
+if(startup)note(startup,true);
+// Installable app (same behavior as FPL Timesheet): register the service worker, and show "Install app"
+// only when the browser offers it (never on iOS or inside the installed app).
+function isIosDevice(){return /iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);}
+function isStandaloneApp(){return window.matchMedia("(display-mode: standalone)").matches||!!navigator.standalone;}
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+(function setupInstall(){
+  const btn=$("install");if(!btn)return;
+  let deferred=null;
+  const hide=()=>{btn.hidden=true;};
+  hide();
+  window.addEventListener("beforeinstallprompt",(e)=>{if(isIosDevice()||isStandaloneApp())return;e.preventDefault();deferred=e;btn.hidden=false;});
+  window.addEventListener("appinstalled",()=>{deferred=null;hide();});
+  btn.addEventListener("click",async()=>{if(!deferred)return;hide();try{await deferred.prompt();}catch(_){}deferred=null;});
+})();
+</script>
+</body>
+</html>
